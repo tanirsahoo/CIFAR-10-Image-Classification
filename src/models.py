@@ -17,22 +17,23 @@ class MLP(nn.Module):
         return self.net(x)
 
 class SimpleCNN(nn.Module):
-    def __init__(self, num_classes=10):
+    def __init__(self, num_classes=10, use_bn=False, dropout=0.0):
         super().__init__()
-        self.features = nn.Sequential(
-            nn.Conv2d(3, 32, kernel_size=3, padding=1),
-            nn.ReLU(),
-            nn.MaxPool2d(2),
-            nn.Conv2d(32, 64, kernel_size=3, padding=1),
-            nn.ReLU(),
-            nn.MaxPool2d(2),
-        )
-        self.classifier = nn.Sequential(
-            nn.Flatten(),
-            nn.Linear(64 * 8 * 8, 128),
-            nn.ReLU(),
-            nn.Linear(128, num_classes),
-        )
+
+        def block(c_in, c_out):
+            layers = [nn.Conv2d(c_in, c_out, kernel_size=3, padding=1)]
+            if use_bn:
+                layers.append(nn.BatchNorm2d(c_out))
+            layers += [nn.ReLU(), nn.MaxPool2d(2)]
+            return layers
+
+        self.features = nn.Sequential(*block(3, 32), *block(32, 64))
+
+        head = [nn.Flatten(), nn.Linear(4096, 128), nn.ReLU()]
+        if dropout > 0:
+            head.append(nn.Dropout(dropout))
+        head.append(nn.Linear(128, num_classes))
+        self.classifier = nn.Sequential(*head)
 
     def forward(self, x):
         x = self.features(x)

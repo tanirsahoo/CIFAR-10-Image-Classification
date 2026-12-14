@@ -47,7 +47,7 @@ def evaluate(model, loader, criterion, device):
 
 
 def fit(model, train_loader, val_loader, criterion, optimizer, device,
-        epochs, patience=None, ckpt_path=None):
+        epochs, patience=None, ckpt_path=None , scheduler = None):
     history = {"train_loss": [], "train_acc": [], "val_loss": [], "val_acc": [], "epoch_time": []}
     best_val_loss = float("inf")
     best_epoch = 0
@@ -65,6 +65,10 @@ def fit(model, train_loader, val_loader, criterion, optimizer, device,
         history["val_acc"].append(val_acc)
         history["epoch_time"].append(elapsed)
 
+        history.setdefault("lr", []).append(optimizer.param_groups[0]["lr"])
+        if scheduler is not None:
+            scheduler.step()
+            
         improved = val_loss < best_val_loss
         if improved:
             best_val_loss = val_loss

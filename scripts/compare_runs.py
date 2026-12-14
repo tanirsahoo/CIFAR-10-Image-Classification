@@ -2,8 +2,12 @@ import json
 import matplotlib.pyplot as plt
 
 RUNS = [
-    ("baseline", "experiments/cnn_baseline_fit.json", "tab:blue"),
-    ("augmentation", "experiments/cnn_aug.json", "tab:orange"),
+    ("baseline",          "experiments/cnn_baseline_fit.json",          "tab:gray"),
+    ("+ aug",             "experiments/cnn_aug.json",                   "tab:blue"),
+    ("+ BN",              "experiments/cnn_aug_bn.json",                "tab:green"),
+    ("+ cosine",          "experiments/cnn_aug_bn_cos.json",            "tab:orange"),
+    ("+ wd",              "experiments/cnn_aug_bn_cos_wd.json",         "tab:red"),
+    ("+ dropout 0.5",     "experiments/cnn_aug_bn_cos_wd_do5_s42.json", "tab:purple"),
 ]
 
 fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
