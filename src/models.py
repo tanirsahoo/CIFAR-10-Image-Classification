@@ -1,5 +1,5 @@
 import torch.nn as nn
-
+from torchvision import models as tv_models
 
 class MLP(nn.Module):
     def __init__(self, hidden1=512, hidden2=256, num_classes=10):
@@ -38,3 +38,13 @@ class SimpleCNN(nn.Module):
     def forward(self, x):
         x = self.features(x)
         return self.classifier(x)
+
+
+def build_resnet18(pretrained=True, freeze_backbone=False, num_classes=10):
+    weights = tv_models.ResNet18_Weights.IMAGENET1K_V1 if pretrained else None
+    model = tv_models.resnet18(weights=weights)
+    if freeze_backbone:
+        for p in model.parameters():
+            p.requires_grad = False          # lock every pretrained number
+    model.fc = nn.Linear(model.fc.in_features, num_classes)   # new 10-class head
+    return model
